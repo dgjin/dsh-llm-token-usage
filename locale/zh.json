@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "LLM Token 用量",
+    "description": "统计本 harness 的 token 用量与参考费用：按天 / 模型 / 工作区 / 会话聚合，会话头部常驻本会话花费与估算余额，设置页仪表盘，另可导出自包含 HTML。"
+  }
+}

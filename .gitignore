@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.tgz
+assets/.pricing-update-state.json
+assets/pricing.json.bak-*
+.DS_Store

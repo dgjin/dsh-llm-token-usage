@@ -1,0 +1,60 @@
+{
+  "name": "dsh-llm-token-usage",
+  "version": "0.5.4",
+  "description": "LLM Token 用量 —— 统计运行本插件的 harness 自身的 LLM token 用量与参考费用（数据来自会话查询服务 sessionQuery，每条模型调用自带 usage 与 provider/model），不绑定任何特定客户端。显示平台账户真实余额与本地估算余额，左侧栏图标直达主面板仪表盘（KPI、用量/费用图表、模型与工作区排行、CSV 导出）、插件更新时自动同步参考价，另有 /token-usage、/token-balance、/token-usage-dashboard、/token-pricing 命令、llm_token_usage 工具与会话头部花费胶囊。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./assets/logo.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "assets",
+    "locale",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ],
+      "platform": "web"
+    }
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "token-usage",
+    "cost",
+    "dashboard",
+    "analytics",
+    "billing"
+  ],
+  "author": "dgjin",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dgjin/dsh-llm-token-usage.git"
+  },
+  "homepage": "https://github.com/dgjin/dsh-llm-token-usage#readme",
+  "bugs": {
+    "url": "https://github.com/dgjin/dsh-llm-token-usage/issues"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

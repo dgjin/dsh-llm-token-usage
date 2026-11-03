@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "LLM Token Usage",
+    "description": "Token usage and reference cost for this harness: aggregate by day, model, workspace, or session; a session-cost chip with estimated balance; a settings-page dashboard; and a self-contained HTML export."
+  }
+}
