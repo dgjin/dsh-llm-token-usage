@@ -111,7 +111,7 @@ check('注册了 4 个斜杠命令', commands.size === 4, [...commands.keys()].j
 check('注册了 llm_token_usage 工具', tools.has('llm_token_usage'))
 check('工具参数是对象根 schema', tools.get('llm_token_usage').parameters.type === 'object')
 check('工具参数含 format 枚举', JSON.stringify(tools.get('llm_token_usage').parameters.properties.format.enum) === '["markdown","html"]')
-check('注册了 5 条 HTTP 路由（包括语言配置）', routes.size === 5, [...routes.keys()].join(','))
+check('注册了 6 条 HTTP 路由（含语言配置与可视化配置）', routes.size === 6, [...routes.keys()].join(','))
 check('价表已播种到用户目录', existsSync(join(home, 'llm-token-usage/pricing.json')))
 
 const run = async (name, rawInput = '') => {

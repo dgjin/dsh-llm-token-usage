@@ -1,7 +1,7 @@
 {
   "name": "dsh-llm-token-usage",
-  "version": "0.5.4",
-  "description": "LLM Token 用量 —— 统计运行本插件的 harness 自身的 LLM token 用量与参考费用（数据来自会话查询服务 sessionQuery，每条模型调用自带 usage 与 provider/model），不绑定任何特定客户端。显示平台账户真实余额与本地估算余额，左侧栏图标直达主面板仪表盘（KPI、用量/费用图表、模型与工作区排行、CSV 导出）、插件更新时自动同步参考价，另有 /token-usage、/token-balance、/token-usage-dashboard、/token-pricing 命令、llm_token_usage 工具与会话头部花费胶囊。",
+  "version": "0.6.0",
+  "description": "LLM Token 用量 —— 统计运行本插件的 harness 自身的 LLM token 用量与参考费用（数据来自会话查询服务 sessionQuery，每条模型调用自带 usage 与 provider/model），不绑定任何特定客户端。显示平台账户真实余额与本地估算余额，左侧栏图标直达主面板仪表盘（KPI、用量/费用图表、模型与工作区排行、CSV 导出）、插件更新时自动同步参考价，另有 /token-usage、/token-balance、/token-usage-dashboard、/token-pricing 命令、llm_token_usage 工具与会话头部花费胶囊；支持在设置页可视化修改语言、价表同步、缓存、会话读取上限与文件路径。",
   "type": "module",
   "main": "lib/index.js",
   "exports": {

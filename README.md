@@ -30,6 +30,7 @@
 | 查看 / 同步参考价表 | 斜杠命令 `/token-pricing`、`/token-pricing update`；插件更新时自动同步 |
 | 让 Agent 自己按需取数 / 导出 | 模型工具 `llm_token_usage`（`format: "html"` 导出） |
 | 可视化仪表盘（KPI + 用量堆叠柱 + **费用折线** + 明细表 + CSV 导出） | 左侧栏图标主面板；设置 → **LLM Token 用量**（同一份组件） |
+| 可视化插件配置（语言、自动同步、缓存、路径） | 设置 → **LLM Token 用量** 顶部的「插件配置」卡片 |
 | 独立 HTML 仪表盘（自包含单文件） | 仪表盘右上「打开独立仪表盘 / 下载 HTML」；或 `/token-usage-dashboard` 命令 |
 
 ## 安装
@@ -132,13 +133,30 @@ dsh plugin --profile web add dsh-llm-token-usage
 - **自动更新**：远端版本不比本地新时**不回退**（本地 `_version` 较新即保持原样，也不写备份）；插件激活时后台检查一次价表——**插件版本变化（每次插件更新）立即检查**，否则距上次检查满 24 小时才检查；失败后 1 小时重试，不影响任何统计功能。状态写入 `${DSH_HOME}/llm-token-usage/pricing-sync.json`，`/token-pricing` 可查看。关闭方式：环境变量 `DSH_TOKEN_USAGE_NO_NET=1`，或插件行 `autoUpdatePricing: false`。
 - **手动更新**：`/token-pricing update` 只允许 https 源、8 秒超时、512 KiB 上限，整表结构校验通过才写入（数值必须是有限数字，`null` 价格条目一律拒绝）；写入前自动备份（`pricing.json.bak-<时间>.json`），本地独有的键保留不删，上游的 Qoder 官方档位 / 自定义模型键会被跳过。
 
-## 配置
+## 可视化配置
+
+打开 **设置 → LLM Token 用量**，页面顶部的「插件配置」卡片可直接修改本插件的全部配置项，不需要手工编辑 YAML：
+
+| 控件 | 对应配置 | 默认 |
+|---|---|---|
+| 界面与报表语言 | `locale` | `auto`（跟随宿主） |
+| 自动同步参考价表 | `autoUpdatePricing` | `true` |
+| 同步间隔（小时） | `pricingSyncIntervalMs` | 24 小时 |
+| 采集缓存（秒） | `cacheTtlMs` | 60 秒 |
+| 最大读取会话数 | `maxSessions` | 200 |
+| 高级：文件路径 | `pricingPath` / `balancePath` / `templatePath` | 留空使用默认位置 |
+
+点击「保存并应用」后，表单会通过 DSH 的 configEditor 把配置写回当前 profile 的插件行，并触发插件自动重载。「恢复默认」只清除本插件的配置覆盖，不影响其他插件；如果当前 profile 没有 configEditor，表单会只读并显示原因。Host 提供本机回环专用的 `GET`/`POST /dsh-llm-token-usage/config` 路由，POST 仅接受同源、`application/json` 的请求。
+
+手工编辑 `cordis.patch.yml` 的 `config` 仍然有效；表单只是同一份插件配置的可视化入口。
+
+## 配置（手工 YAML）
 
 插件行的 `config` 全部可选：
 
-语言 / Language: 默认 `locale: auto`，跟随宿主可用的语言信息；不支持或无法读取时回退中文。可设置 `locale: en` 或 `locale: zh` 强制指定语言（修改配置后重启 Harness）。客户端通过宿主 locale 服务或页面语言读取语言，并将其传递给 HTML/数据请求；Host 命令在宿主未提供 locale 时回退中文。用户会话标题、模型名称、路径、币种及计价时区不翻译。
+语言 / Language: 默认 `locale: auto`，跟随宿主可用的语言信息；不支持或无法读取时回退中文。可设置 `locale: en` 或 `locale: zh` 强制指定语言。客户端通过宿主 locale 服务或页面语言读取语言，并将其传递给 HTML/数据请求；Host 命令在宿主未提供 locale 时回退中文。用户会话标题、模型名称、路径、币种及计价时区不翻译。推荐用设置页的「插件配置」修改并保存，插件会自动重载；手工改 YAML 后需让 DSH 重新加载 profile。
 
-English: Set plugin config `locale: en` for English UI, commands, reports and HTML exports, or `locale: zh` for Chinese. The default `auto` follows the available host locale and falls back to Chinese. Restart Harness after changing plugin config. User data, model IDs, currency, and billing time zone are unchanged.
+English: Set plugin config `locale: en` for English UI, commands, reports and HTML exports, or `locale: zh` for Chinese. The default `auto` follows the available host locale and falls back to Chinese. The visual settings form saves through DSH's config editor and reloads the plugin; reload the profile after hand-editing YAML. User data, model IDs, currency, and billing time zone are unchanged.
 
 | 字段 | 默认 | 说明 |
 |---|---|---|
