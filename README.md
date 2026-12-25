@@ -136,8 +136,13 @@ dsh plugin --profile web add dsh-llm-token-usage
 
 插件行的 `config` 全部可选：
 
+语言 / Language: 默认 `locale: auto`，跟随宿主可用的语言信息；不支持或无法读取时回退中文。可设置 `locale: en` 或 `locale: zh` 强制指定语言（修改配置后重启 Harness）。客户端通过宿主 locale 服务或页面语言读取语言，并将其传递给 HTML/数据请求；Host 命令在宿主未提供 locale 时回退中文。用户会话标题、模型名称、路径、币种及计价时区不翻译。
+
+English: Set plugin config `locale: en` for English UI, commands, reports and HTML exports, or `locale: zh` for Chinese. The default `auto` follows the available host locale and falls back to Chinese. Restart Harness after changing plugin config. User data, model IDs, currency, and billing time zone are unchanged.
+
 | 字段 | 默认 | 说明 |
 |---|---|---|
+| `locale` | `auto` | 界面及报表语言：`auto`、`zh`、`en`（支持 en-US、zh-CN 等变体） |
 | `pricingPath` | 用户数据目录 | 覆盖参考价表位置 |
 | `autoUpdatePricing` | `true` | 是否在插件激活/更新时自动同步价表 |
 | `pricingSyncIntervalMs` | `86400000` | 自动同步的时间节流（毫秒），插件版本变化会绕过它 |
@@ -203,14 +208,18 @@ v0.1/v0.2 的历史：v0.1 直接读 Qoder SQLite；v0.2 起改为统计运行�
 ## 开发
 
 ```bash
+node tests/i18n.mjs             # 双语资源、插值、回退与并发隔离
+node scripts/generate-client-locale.mjs --check # 确保客户端内联资源与 JSON 一致
 node tests/analytics.mjs        # 聚合 / 计价 / 区间 / 仪表盘（31 项）
 node tests/analytics-parity.mjs # 与 harness 自身投影对账（10 项）
 node tests/source-contract.mjs  # 采集器契约：桩 sessionQuery（11 项）
-node tests/client-contract.mjs  # Client 半加载契约（78 项，无需浏览器）
+node tests/client-contract.mjs  # Client 半加载契约（83 项，无需浏览器）
 node tests/features.mjs         # 余额 / 账户余额 / 会话快照 / 工具 schema / 价表同步（70 项）
-node tests/host-contract.mjs    # Host 端到端：命令、工具、路由、筛选与自定义区间（73 项）
+node tests/host-contract.mjs    # Host 端到端：命令、工具、路由、筛选与自定义区间（87 项）
 pnpm pack --pack-destination dist
 ```
+
+修改翻译时编辑 `locale/zh.json` 和 `locale/en.json`，执行 `node scripts/generate-client-locale.mjs` 更新经典脚本 Client 所需的内联语言表。Host 和 HTML 直接使用 JSON 资源，无新增运行时依赖。
 
 > **本地开发注意**：0.3.0 起 Host 半不再裸导入任何 `@deepseek-ai/*` 包（工具定义在 `lib/tool.js` 内构造），因此链接安装与打包安装行为一致。若日后重新引入 harness 包导入，仍需先 `pnpm pack` 再用 `file:<tgz>` 安装——否则 Node 会从包的真实路径向上解析到另一个安装版本。
 
