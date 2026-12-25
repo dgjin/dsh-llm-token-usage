@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add Chinese/English i18n resources and a lightweight resolver for the client, commands, tool output, CSV headers and standalone HTML dashboard (Issue #1).
+- Support `locale: auto | zh | en` configuration, host-language detection and Chinese fallback; isolate language per request.
+- Add locale contract and regression tests without changing pricing or usage aggregation.
+
 ## 0.5.4 (2026-11-03)
 
 - Dashboard: click a model/workspace ranking row to filter the whole panel (KPI, charts, rankings, table) server-side.

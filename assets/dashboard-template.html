@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="__LOCALE_LANG__">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LLM Token 用量</title>
+<title>__I18N_client.llm_token_usage__</title>
 <style>
   :root{
     --bg:#0a0e16; --card:#101725; --card2:#0c1220; --border:#1d2738;
@@ -118,8 +118,8 @@
         </svg>
       </div>
       <div>
-        <h1>LLM Token 用量</h1>
-        <div class="sub">本机 harness 会话记录（逐次模型调用） ｜ 数据快照：<b id="genAt">—</b> ｜ 时区：北京时间（UTC+8）</div>
+        <h1>__I18N_client.llm_token_usage__</h1>
+        <div class="sub">__I18N_html.local_harness_session_records_per_model_call__<b id="genAt">—</b>__I18N_html.time_zone_beijing_time_utc_8__</div>
       </div>
     </div>
     <nav class="tabs" id="rangeTabs"></nav>
@@ -129,31 +129,31 @@
 
   <section class="grid">
     <div class="card col-8">
-      <div class="card-hd"><h2>每日 Token 用量</h2><span class="hint">悬停柱体查看当日明细</span></div>
+      <div class="card-hd"><h2>__I18N_client.daily_token_usage__</h2><span class="hint">__I18N_html.hover_over_a_bar_for_daily_details__</span></div>
       <div class="legend">
-        <span class="lg"><span class="sw" style="background:var(--cached)"></span>缓存命中</span>
-        <span class="lg"><span class="sw" style="background:var(--uncached)"></span>未命中输入</span>
-        <span class="lg"><span class="sw" style="background:var(--output)"></span>输出</span>
+        <span class="lg"><span class="sw" style="background:var(--cached)"></span>__I18N_client.cache_hits__</span>
+        <span class="lg"><span class="sw" style="background:var(--uncached)"></span>__I18N_html.uncached_input_262__</span>
+        <span class="lg"><span class="sw" style="background:var(--output)"></span>__I18N_client.output__</span>
       </div>
       <div id="chartTokens"></div>
     </div>
     <div class="card col-4">
-      <div class="card-hd"><h2>每日参考费用</h2><span class="hint">单位：元</span></div>
+      <div class="card-hd"><h2>__I18N_client.daily_reference_cost__</h2><span class="hint">__I18N_client.unit_cny__</span></div>
       <div id="chartCost"></div>
     </div>
     <div class="card col-6">
-      <div class="card-hd"><h2>模型分布</h2><span class="hint">按 Token 量</span></div>
+      <div class="card-hd"><h2>__I18N_client.model_distribution__</h2><span class="hint">__I18N_html.by_token_count__</span></div>
       <div id="chartModels"></div>
     </div>
     <div class="card col-6">
-      <div class="card-hd"><h2>工作区排行 Top 12</h2><span class="hint">按 Token 量</span></div>
+      <div class="card-hd"><h2>__I18N_html.top_12_workspaces__</h2><span class="hint">__I18N_html.by_token_count__</span></div>
       <div id="chartProjects"></div>
     </div>
   </section>
 
   <section class="card">
     <div class="card-hd">
-      <h2>消费明细</h2>
+      <h2>__I18N_html.usage_details__</h2>
       <nav class="tabs sm" id="dimTabs"></nav>
     </div>
     <div class="table-wrap">
@@ -169,17 +169,26 @@
 
 <script>
 const DATA = __DATA__;
+const MESSAGES = __LOCALE_MESSAGES__;
+function t(key, ...args) {
+  return (MESSAGES[key] ?? key).replace(/\{(\d+)\}/g, (placeholder, index) => Number(index) < args.length ? String(args[index]) : placeholder);
+}
 const NS = 'http://www.w3.org/2000/svg';
 const $ = id => document.getElementById(id);
-const DIM_NAMES = { day: '日期', model: '模型', project: '工作区', session: '会话' };
+const DIM_NAMES = { day: t('analytics.date'), model: t('analytics.model'), project: t('analytics.workspace'), session: t('analytics.session') };
 const state = { range: (DATA.ranges[0] || {}).id || '7', dim: 'day' };
 
 /* ---------- 格式化 ---------- */
 function fmt(n) { return (n || 0).toLocaleString('en-US'); }
 function compact(n) {
   n = n || 0;
-  if (n >= 1e8) return (n / 1e8).toFixed(2).replace(/\.?0+$/, '') + ' 亿';
-  if (n >= 1e4) return (n / 1e4).toFixed(1).replace(/\.0$/, '') + ' 万';
+  if (document.documentElement.lang === 'en') {
+    if (n >= 1e9) return (n / 1e9).toFixed(2).replace(/\.?0+$/, '') + 'B';
+    if (n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M';
+    if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+  }
+  if (n >= 1e8) return (n / 1e8).toFixed(2).replace(/\.?0+$/, '') + t('html.hundred_million');
+  if (n >= 1e4) return (n / 1e4).toFixed(1).replace(/\.0$/, '') + t('html.ten_thousand');
   return fmt(Math.round(n));
 }
 function money(c) {
@@ -203,18 +212,18 @@ function asc(rows) { return rows.slice().sort((a, b) => (a.key < b.key ? -1 : 1)
 function renderKpis(rng) {
   const s = rng.summary;
   const kpis = [
-    { label: '总 TOKENS', val: compact(s.total), sub: '精确值 ' + fmt(s.total), hl: true },
-    { label: '参考费用', val: money(s.cost), sub: '仅计入已配置单价的模型' },
-    { label: '模型调用', val: fmt(s.calls), sub: '未缓存输入 ' + compact(s.inputTokens) + ' ｜ 输出 ' + compact(s.outputTokens) },
-    { label: '缓存命中率', val: pct(s.cacheRate), sub: '缓存命中 ' + compact(s.cacheReadTokens) + ' tokens' },
-    { label: '轮次', val: fmt(s.turns), sub: '跨全部会话的对话轮次' }
+    { label: t('html.total_tokens'), val: compact(s.total), sub: t('html.exact_value') + fmt(s.total), hl: true },
+    { label: t('client.reference_cost'), val: money(s.cost), sub: t('html.only_priced_models_included') },
+    { label: t('client.model_calls'), val: fmt(s.calls), sub: t('html.uncached_input') + compact(s.inputTokens) + t('html.output') + compact(s.outputTokens) },
+    { label: t('client.cache_hit_rate'), val: pct(s.cacheRate), sub: t('html.cache_hits') + compact(s.cacheReadTokens) + ' tokens' },
+    { label: t('client.turns'), val: fmt(s.turns), sub: t('client.conversation_turns_across_all_sessions') }
   ];
   const bal = DATA.balance;
   if (bal && bal.configured === true && bal.remaining !== null && bal.remaining !== undefined) {
     kpis.push({
-      label: '余额（估算）',
+      label: t('client.balance_estimate'),
       val: money(bal.remaining),
-      sub: '期初 ' + money(bal.balance) + ' − ' + (bal.asOf || '全部历史') + ' 起 ' + money(bal.spentSince)
+      sub: t('html.opening_balance') + money(bal.balance) + ' − ' + (bal.asOf || t('analytics.all_history')) + t('html.since') + money(bal.spentSince)
     });
   }
   $('kpis').innerHTML = kpis.map(k =>
@@ -227,7 +236,7 @@ function renderKpis(rng) {
 function renderTokens(dayRows) {
   const host = $('chartTokens'); host.textContent = '';
   const rows = asc(dayRows).filter(r => r.total > 0);
-  if (!rows.length) { host.innerHTML = '<div class="empty">该范围内暂无数据</div>'; return; }
+  if (!rows.length) { host.innerHTML = t('html.no_data_in_this_range'); return; }
   const W = 980, H = 280, padL = 62, padR = 14, padT = 14, padB = 30;
   const iw = W - padL - padR, ih = H - padT - padB;
   const max = Math.max.apply(null, rows.map(r => r.total)) || 1;
@@ -248,9 +257,9 @@ function renderTokens(dayRows) {
   rows.forEach((r, i) => {
     const cx = padL + step * i + step / 2, x = cx - bw / 2;
     const segs = [
-      [r.cacheReadTokens, 'var(--cached)', '缓存命中'],
-      [r.inputTokens, 'var(--uncached)', '未缓存输入'],
-      [r.outputTokens, 'var(--output)', '输出']
+      [r.cacheReadTokens, 'var(--cached)', t('client.cache_hits')],
+      [r.inputTokens, 'var(--uncached)', t('client.uncached_input')],
+      [r.outputTokens, 'var(--output)', t('client.output')]
     ];
     let yb = padT + ih;
     segs.forEach(function (s) {
@@ -271,7 +280,7 @@ function renderTokens(dayRows) {
 function renderCost(dayRows) {
   const host = $('chartCost'); host.textContent = '';
   const rows = asc(dayRows).filter(r => r.cost != null && r.cost > 0);
-  if (!rows.length) { host.innerHTML = '<div class="empty">该范围内暂无可计价数据</div>'; return; }
+  if (!rows.length) { host.innerHTML = t('html.no_priced_data_in_this_range'); return; }
   const W = 440, H = 280, padL = 52, padR = 14, padT = 14, padB = 30;
   const iw = W - padL - padR, ih = H - padT - padB;
   const max = Math.max.apply(null, rows.map(r => r.cost)) || 1;
@@ -319,7 +328,7 @@ function renderCost(dayRows) {
 function renderBars(hostId, rows, limit, colorFn) {
   const host = $(hostId); host.textContent = '';
   const list = rows.slice(0, limit);
-  if (!list.length) { host.innerHTML = '<div class="empty">该范围内暂无数据</div>'; return; }
+  if (!list.length) { host.innerHTML = t('html.no_data_in_this_range'); return; }
   const max = Math.max.apply(null, list.map(r => r.total)) || 1;
   const totalAll = rows.reduce((s, r) => s + r.total, 0) || 1;
   list.forEach(r => {
@@ -346,7 +355,7 @@ const projectColor = () => 'linear-gradient(90deg,#4c8dff,#22d3ee)';
 function exportCsv() {
   const rng = curRng(), rows = rng[state.dim] || [];
   const dimName = DIM_NAMES[state.dim];
-  const header = [dimName, '调用', '未缓存输入', '缓存命中', '输出', '合计 Tokens', '参考费用'];
+  const header = [dimName, t('client.calls'), t('client.uncached_input'), t('client.cache_hits'), t('client.output'), t('client.total_tokens_101'), t('client.reference_cost')];
   const csvRows = [header.join(',')];
   const totalAll = rows.reduce((s, r) => s + r.total, 0) || 1;
   rows.forEach(r => {
@@ -369,8 +378,8 @@ function exportCsv() {
 function renderTable() {
   const rng = curRng(), rows = rng[state.dim] || [];
   const totalAll = rows.reduce((s, r) => s + r.total, 0) || 1;
-  $('tHead').innerHTML = '<tr><th>' + DIM_NAMES[state.dim] + '</th><th>调用</th><th>未缓存输入</th>' +
-    '<th>缓存命中</th><th>输出</th><th>合计 Tokens</th><th>占比</th><th>参考费用</th></tr>';
+  $('tHead').innerHTML = '<tr><th>' + DIM_NAMES[state.dim] + t('html.calls_uncached_input') +
+    t('html.cache_hits_output_total_tokens_share_reference');
   $('tBody').innerHTML = rows.map(r => '<tr>' +
     '<td title="' + esc(r.label) + '">' + esc(r.label) + '</td>' +
     '<td>' + fmt(r.calls) + '</td><td>' + fmt(r.inputTokens) + '</td><td>' + fmt(r.cacheReadTokens) + '</td>' +
@@ -397,16 +406,16 @@ function renderAll() {
 }
 function init() {
   $('genAt').textContent = DATA.generatedAt;
-  $('foot').innerHTML = '<b>口径说明</b><br>' + DATA.footnotes.map(f => '· ' + esc(f)).join('<br>')
+  $('foot').innerHTML = t('html.methodology') + DATA.footnotes.map(f => '· ' + esc(f)).join('<br>')
     + (DATA.balance && DATA.balance.configured === true && DATA.balance.remaining !== null && DATA.balance.remaining !== undefined
-      ? '<br>· 余额为估算：期初余额 − 自 ' + esc(DATA.balance.asOf || '全部历史') + ' 起的参考费用；未配置单价的模型不计入扣减。'
+      ? t('html.estimated_balance_opening_balance_reference_cost_since') + esc(DATA.balance.asOf || t('analytics.all_history')) + t('html.unpriced_models_are_excluded')
       : '');
   $('rangeTabs').innerHTML = DATA.ranges.map(r =>
     '<button data-id="' + r.id + '">' + esc(r.label) + '</button>').join('');
   $('rangeTabs').querySelectorAll('button').forEach(b => b.onclick = () => { state.range = b.dataset.id; renderAll(); });
   $('dimTabs').innerHTML = ['day', 'model', 'project', 'session'].map(d =>
-    '<button data-d="' + d + '">按' + DIM_NAMES[d] + '</button>').join('') +
-    '<button id="btnCsv" style="margin-left:8px;color:var(--muted2)">导出 CSV</button>';
+    '<button data-d="' + d + t('html.by') + DIM_NAMES[d] + '</button>').join('') +
+    t('html.export_csv');
   $('dimTabs').querySelectorAll('button[data-d]').forEach(b => b.onclick = () => { state.dim = b.dataset.d; renderTable(); renderTabs(); });
   $('btnCsv').onclick = exportCsv;
   renderAll();

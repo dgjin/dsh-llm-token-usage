@@ -111,7 +111,7 @@ check('注册了 4 个斜杠命令', commands.size === 4, [...commands.keys()].j
 check('注册了 llm_token_usage 工具', tools.has('llm_token_usage'))
 check('工具参数是对象根 schema', tools.get('llm_token_usage').parameters.type === 'object')
 check('工具参数含 format 枚举', JSON.stringify(tools.get('llm_token_usage').parameters.properties.format.enum) === '["markdown","html"]')
-check('注册了 4 条 HTTP 路由', routes.size === 4, [...routes.keys()].join(','))
+check('注册了 5 条 HTTP 路由（包括语言配置）', routes.size === 5, [...routes.keys()].join(','))
 check('价表已播种到用户目录', existsSync(join(home, 'llm-token-usage/pricing.json')))
 
 const run = async (name, rawInput = '') => {
@@ -292,6 +292,33 @@ delete process.env.DSH_TOKEN_USAGE_NO_OPEN
 const htmlRoute = await callRoute('/dsh-llm-token-usage/dashboard')
 check('HTML 路由返回自包含页面', htmlRoute.status === 200 && htmlRoute.body.includes('<html'), String(htmlRoute.status))
 check('HTML 路由不含模板占位符', !htmlRoute.body.includes('__DATA__'))
+
+// Request-scoped locale: two simultaneous clients must not affect each other.
+const [englishResponse, chineseResponse] = await Promise.all([
+  callRoute('/dsh-llm-token-usage/data', { url: '/dsh-llm-token-usage/data?locale=en-US' }),
+  callRoute('/dsh-llm-token-usage/data', { url: '/dsh-llm-token-usage/data?locale=zh-CN' })
+])
+const english = JSON.parse(englishResponse.body)
+const chinese = JSON.parse(chineseResponse.body)
+check('英文数据范围和脚注', english.locale === 'en' && english.ranges[0].label === 'Last 7 days' && english.footnotes[0].startsWith('Data comes'))
+check('并发中文请求保持中文', chinese.locale === 'zh' && chinese.ranges[0].label === '近 7 天')
+check('语言不影响统计口径', JSON.stringify(english.ranges[0].summary) === JSON.stringify(chinese.ranges[0].summary))
+check('语言不影响模型 key', JSON.stringify(english.ranges[0].model.map(x => x.key)) === JSON.stringify(chinese.ranges[0].model.map(x => x.key)))
+const enHtml = await callRoute('/dsh-llm-token-usage/dashboard', { url: '/dsh-llm-token-usage/dashboard?locale=en' })
+check('英文 HTML 标题、lang 属性和独立脚本', enHtml.status === 200 && enHtml.body.includes('<html lang="en">') && enHtml.body.includes('<title>LLM Token Usage</title>') && !enHtml.body.includes('__LOCALE_MESSAGES__'))
+const localePath = '/dsh-llm-token-usage/locale'
+check('语言路由拒绝远程请求', (await callRoute(localePath, { address: '10.0.0.1' })).status === 403)
+apply(ctx, { autoUpdatePricing: false, locale: 'en' })
+const englishReport = await run('token-usage', '7')
+check('显式英文配置：命令报表', englishReport.kind === 'success' && englishReport.text.includes('# LLM Token Usage (Last 7 days)'))
+check('显式英文配置：余额命令', (await run('token-balance')).text.includes('Account balance'))
+check('显式英文配置：价表命令', (await run('token-pricing')).text.includes('Reference price table'))
+check('显式英文配置：模型工具', (await tools.get('llm_token_usage').execute({days: '7'})).includes('LLM Token Usage'))
+check('显式配置优先于请求语言', JSON.parse((await callRoute(localePath, { url: localePath + '?locale=zh' })).body).locale === 'en')
+check('语言配置路由返回显式设置', JSON.parse((await callRoute(localePath)).body).configuredLocale === 'en')
+apply(ctx, { autoUpdatePricing: false, locale: 'zh' })
+check('显式中文保持原有报表', (await run('token-usage', '7')).text.includes('LLM Token 用量'))
+check('显式中文不被英文请求覆盖', JSON.parse((await callRoute(localePath, { url: localePath + '?locale=en' })).body).locale === 'zh')
 
 rmSync(home, { recursive: true, force: true })
 console.log(`\n==== 通过 ${passed} / 失败 ${failed} ====`)

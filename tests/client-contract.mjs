@@ -110,10 +110,10 @@ check('费用图带渐变面积与折线', code.includes('dtu-cost-fill') && cod
 check('图表无硬编码色值（除令牌回退）', !/fill:\s*'#|stroke:\s*'#/u.test(code))
 check('新增模型/工作区排行条', code.includes('function BarList') && code.includes('模型分布') && code.includes('工作区分布'))
 check('排行条显示占比与费用', code.includes("((row.total / totalAll) * 100).toFixed(1)") && code.includes('fmtCost(row.cost'))
-check('明细表新增占比列', code.includes("'占比'") && code.includes("key: 'share'"))
+check('明细表新增占比列', code.includes("t('client.share')") && code.includes("key: 'share'"))
 check('新增 CSV 导出', code.includes('function CsvButton') && code.includes('text/csv') && code.includes('导出 CSV'))
 check('CSV 用隐藏锚点触发下载', code.includes('download: file.name') && code.includes('URL.createObjectURL'))
-check('KPI 增加轮次卡片', code.includes("label: '轮次'"))
+check('KPI 增加轮次卡片', code.includes("label: t('client.turns')"))
 check('两张图都有稀疏 X 轴日期刻度', code.includes('function xAxisLabels') && (code.match(/xAxisLabels\(rows, step, height\)/gu) ?? []).length >= 2)
 check('打开面板时静默自动刷新', code.includes('setInterval') && code.includes('60000') && code.includes('visibilityState'))
 check('表格表头带 scope=col', (code.match(/scope: 'col'/gu) ?? []).length >= 2)
@@ -124,8 +124,8 @@ check('筛选通过查询参数交给 Host', code.includes("params.set(filter.ki
 check('筛选与自定义区间有可见 chip', code.includes('filterChip') && code.includes('customChip') && code.includes("清除筛选"))
 check('自定义区间表单带两个日期输入', code.includes("type: 'date'") && code.includes('applyCustom') && code.includes('自定义…'))
 check('明细表可排序', code.includes('function Table(props)') && code.includes('onSort') && code.includes("aria-sort") && code.includes('dtu-sort'))
-check('明细表新增命中率列', code.includes('cacheRateOf') && code.includes("label: '命中率'"))
-check('CSV 含命中率列', code.includes("'命中率'") && code.includes("(rate * 100).toFixed(1)"))
+check('明细表新增命中率列', code.includes('cacheRateOf') && code.includes("label: t('client.hit_rate')"))
+check('CSV 含命中率列', code.includes("t('client.hit_rate')") && code.includes("(rate * 100).toFixed(1)"))
 check('胶囊与状态栏共用同一轮询器', code.includes('sessionUsageStores') && code.includes('subscribeSessionUsage') && code.includes('useSessionUsage'))
 check('状态栏精简行不建 live region（避免每 20s 播报）', !code.includes("role: 'status'") && code.includes("'aria-label'"))
 check('没有任何硬编码白字（深色主题品牌色接近白会隐形）', !code.includes("'#fff'") && !code.includes('"#fff"'))
@@ -141,9 +141,9 @@ check('导出组件在卸载时回收 blob URL', code.includes('URL.revokeObject
 check('惰性解析客户端 layout 服务', code.includes("clientCtx.get('layout')") && code.includes('resolveLayout'))
 check('在应用内打开调用 selectPanel 主面板 id', exported.openInApp() === true && selectedPanels[0] === 'llm-token-usage', JSON.stringify(selectedPanels))
 check('主面板 id 与 main 槽 key 一致', code.includes("const MAIN_PANEL_ID = 'llm-token-usage'") && mainPanel?.options?.key === 'llm-token-usage')
-check('设置页主按钮为「在应用内打开」', code.includes("inSettings ? '在应用内打开'"))
+check('设置页主按钮为「在应用内打开」', code.includes("inSettings ? t('client.open_in_app')"))
 check('设置页把 close 传入仪表盘', code.includes("variant: 'settings', close: props?.close"))
-check('主面板保留「在浏览器打开」', code.includes("'在浏览器打开'"))
+check('主面板保留「在浏览器打开」', code.includes("t('client.open_in_browser')"))
 check('「打开」优先走 Host 唤起系统浏览器', code.includes("const OPEN_URL = '/dsh-llm-token-usage/open'") && code.includes("method: 'POST'"))
 check('Host 唤起失败时才回退新窗口/下载', code.includes('fallbackOpen') && code.includes('宿主未唤起浏览器'))
 check('组件样式表挂载于设置页与主面板', code.includes('function PluginStyles') && (code.match(/h\(PluginStyles/g) ?? []).length === 2)
@@ -159,6 +159,22 @@ try {
   threw = true
 }
 check('slots 异常被就地捕获（不影响插件树）', threw === false)
+
+// The exact same client bundle follows the host language and explicit config.
+sandbox.document = { documentElement: { lang: 'en-US' } }
+exported.apply(ctx)
+const enSettings = registrations.findLast(item => item.options?.name === 'settings.section')
+check('英文宿主显示英文设置页名称', enSettings.options.label() === 'LLM Token Usage')
+const enPanel = exported.panels['llm-token-usage']({})
+check('英文面板加载提示已翻译', JSON.stringify(enPanel).includes('Reading local session records'))
+sandbox.document.documentElement.lang = 'fr-FR'
+check('不支持的宿主语言回退中文', enSettings.options.label() === 'LLM Token 用量')
+sandbox.fetch = async () => ({ ok: true, json: async () => ({ locale: 'en', configuredLocale: 'en' }) })
+exported.apply(ctx)
+await new Promise(resolve => setImmediate(resolve))
+check('显式英文配置优先于宿主语言', enSettings.options.label() === 'LLM Token Usage')
+sandbox.document.documentElement.lang = 'zh-CN'
+check('显式英文配置不会被中文宿主覆盖', enSettings.options.label() === 'LLM Token Usage')
 
 console.log(`\n==== 通过 ${passed} / 失败 ${failed} ====`)
 process.exit(failed === 0 ? 0 : 1)
