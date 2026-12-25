@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (2026-12-25)
+
+- Settings: add a visual configuration panel at the top of **Settings → LLM Token Usage** (and its plugin-manager settings page).
+- Configure the interface/report language, automatic reference-price sync, sync interval, collection cache TTL, maximum sessions to scan, and the three optional file paths without editing `cordis.patch.yml` by hand.
+- Visual-settings changes are validated on both sides, persisted through DSH's `configEditor`, and picked up by the plugin's automatic reload. A reset-to-defaults button clears only this plugin's configuration overrides.
+- Host: new loopback-only `GET`/`POST /dsh-llm-token-usage/config` route; POST requires trusted local origin and JSON content type. The form shows a read-only state if the profile has no configuration editor.
+
+### Internationalization (included from `feat/i18n-english-ui`)
 
 - Add Chinese/English i18n resources and a lightweight resolver for the client, commands, tool output, CSV headers and standalone HTML dashboard (Issue #1).
 - Support `locale: auto | zh | en` configuration, host-language detection and Chinese fallback; isolate language per request.

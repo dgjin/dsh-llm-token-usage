@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "LLM Token 用量",
-    "description": "统计本 harness 的 token 用量与参考费用：按天 / 模型 / 工作区 / 会话聚合，会话头部常驻本会话花费与估算余额，设置页仪表盘，另可导出自包含 HTML。"
+    "description": "统计本 harness 的 token 用量与参考费用：按天 / 模型 / 工作区 / 会话聚合，会话头部常驻本会话花费与估算余额，设置页仪表盘与可视化配置，另可导出自包含 HTML。"
   },
   "messages": {
     "analytics.date": "日期",
@@ -268,6 +268,45 @@
     "html.uncached_input_262": "未命中输入",
     "html.by_token_count": "按 Token 量",
     "html.top_12_workspaces": "工作区排行 Top 12",
-    "html.usage_details": "消费明细"
+    "html.usage_details": "消费明细",
+    "config.title": "插件配置",
+    "config.description": "修改本插件的行为并保存到当前 profile。保存后插件会自动重新加载。",
+    "config.language": "界面与报表语言",
+    "config.language_hint": "默认跟随宿主语言，也可固定为中文或英文；保存后生效。",
+    "config.language_auto": "自动（跟随宿主）",
+    "config.language_zh": "中文",
+    "config.language_en": "English",
+    "config.auto_update": "自动同步参考价表",
+    "config.auto_update_hint": "插件更新时或达到设定间隔后，自动获取新的参考价表。",
+    "config.sync_interval": "同步间隔（小时）",
+    "config.sync_interval_hint": "默认 {0} 小时；仅在开启自动同步时生效。可填小数。",
+    "config.cache_ttl": "采集缓存（秒）",
+    "config.cache_ttl_hint": "默认 {0} 秒；填 0 表示每次请求都重新采集。",
+    "config.max_sessions": "最大读取会话数",
+    "config.max_sessions_hint": "只读取最近的 N 个会话，默认 {0}。范围 1–10000。",
+    "config.advanced": "高级：文件路径",
+    "config.pricing_path": "参考价表路径",
+    "config.pricing_path_hint": "留空使用用户数据目录中的 pricing.json。",
+    "config.balance_path": "估算余额文件路径",
+    "config.balance_path_hint": "留空使用用户数据目录中的 balance.json。",
+    "config.template_path": "仪表盘模板路径",
+    "config.template_path_hint": "留空使用插件内置的 HTML 模板。",
+    "config.save": "保存并应用",
+    "config.saving": "保存中…",
+    "config.reset": "恢复默认",
+    "config.reset_done": "已恢复默认配置，插件正在重新加载。",
+    "config.saved": "配置已保存，插件正在重新加载。",
+    "config.loading": "正在读取配置…",
+    "config.load_failed": "读取配置失败：{0}",
+    "config.save_failed": "保存失败：{0}",
+    "config.read_only": "当前 profile 不允许修改此插件配置（缺少配置编辑器），以下值仅供查看。",
+    "config.offline": "环境变量 DSH_TOKEN_USAGE_NO_NET=1 已禁用自动价表同步。",
+    "config.error_interval": "同步间隔必须不小于 0.1 小时。",
+    "config.error_cache": "缓存时间必须是不小于 0 的数字。",
+    "config.error_sessions": "最大读取会话数必须是 1–10000 的整数。",
+    "config.error_path": "路径过长或包含无效字符。",
+    "config.error_invalid": "请检查标红的输入项。",
+    "config.reset_confirm": "再次点击确认恢复默认",
+    "config.resetting": "恢复中…"
   }
 }

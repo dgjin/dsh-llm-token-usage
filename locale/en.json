@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "LLM Token Usage",
-    "description": "Token usage and reference cost for this harness: aggregate by day, model, workspace, or session; a session-cost chip with estimated balance; a settings-page dashboard; and a self-contained HTML export."
+    "description": "Token usage and reference cost for this harness: aggregate by day, model, workspace, or session; a session-cost chip with estimated balance; a settings-page dashboard with visual configuration; and a self-contained HTML export."
   },
   "messages": {
     "analytics.date": "Date",
@@ -268,6 +268,45 @@
     "html.uncached_input_262": "Uncached input",
     "html.by_token_count": "By token count",
     "html.top_12_workspaces": "Top 12 workspaces",
-    "html.usage_details": "Usage details"
+    "html.usage_details": "Usage details",
+    "config.title": "Plugin settings",
+    "config.description": "Change this plugin's behavior in the current profile. Saving reloads the plugin automatically.",
+    "config.language": "Interface and report language",
+    "config.language_hint": "Follows the host language by default; you can also pin Chinese or English. Takes effect after saving.",
+    "config.language_auto": "Auto (follow host)",
+    "config.language_zh": "中文",
+    "config.language_en": "English",
+    "config.auto_update": "Auto-update reference pricing",
+    "config.auto_update_hint": "Fetch a newer reference price table on plugin update or after the set interval.",
+    "config.sync_interval": "Sync interval (hours)",
+    "config.sync_interval_hint": "Default: {0} hours. Used only while auto-update is on. Decimals are allowed.",
+    "config.cache_ttl": "Collection cache (seconds)",
+    "config.cache_ttl_hint": "Default: {0} seconds. Use 0 to recollect on every request.",
+    "config.max_sessions": "Maximum sessions to scan",
+    "config.max_sessions_hint": "Only the N most recent sessions are read. Default: {0}. Range: 1–10000.",
+    "config.advanced": "Advanced: file paths",
+    "config.pricing_path": "Reference price table path",
+    "config.pricing_path_hint": "Leave empty to use pricing.json in the user data directory.",
+    "config.balance_path": "Estimated balance file path",
+    "config.balance_path_hint": "Leave empty to use balance.json in the user data directory.",
+    "config.template_path": "Dashboard template path",
+    "config.template_path_hint": "Leave empty to use the bundled HTML template.",
+    "config.save": "Save and apply",
+    "config.saving": "Saving…",
+    "config.reset": "Reset to defaults",
+    "config.reset_done": "Defaults restored. The plugin is reloading.",
+    "config.saved": "Settings saved. The plugin is reloading.",
+    "config.loading": "Loading settings…",
+    "config.load_failed": "Could not load settings: {0}",
+    "config.save_failed": "Could not save: {0}",
+    "config.read_only": "This profile cannot edit this plugin's settings (no configuration editor). The values below are read-only.",
+    "config.offline": "The DSH_TOKEN_USAGE_NO_NET=1 environment variable disables automatic price-table sync.",
+    "config.error_interval": "Sync interval must be at least 0.1 hours.",
+    "config.error_cache": "Cache time must be a number no less than 0.",
+    "config.error_sessions": "Maximum sessions must be an integer from 1 to 10000.",
+    "config.error_path": "A path is too long or contains invalid characters.",
+    "config.error_invalid": "Check the highlighted inputs.",
+    "config.reset_confirm": "Click again to confirm reset",
+    "config.resetting": "Resetting…"
   }
 }
